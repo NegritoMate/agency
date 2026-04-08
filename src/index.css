@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #FFFFFF;
+  --fg: #000000;
+  --accent: #000000;
+  --muted: #888888;
+  --grid-color: rgba(0, 0, 0, 0.02);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --grid-color: rgba(0, 0, 0, 0.06);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 1024px) {
+  * { cursor: none; }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', -apple-system, sans-serif;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ── Typography ── */
+.font-syne {
+  font-family: 'Inter', -apple-system, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.font-mono {
+  font-family: 'Inter', -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ── Texture Layers ── */
+.noise-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: 4vw 4vw;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
+}
+
+/* ── Custom Cursor ── */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  z-index: 10000;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.cursor-h,
+.cursor-v {
+  position: absolute;
+  background-color: var(--bg);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cursor-h {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.cursor-v {
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.custom-cursor.hover .cursor-h {
+  width: 48px;
+  left: -12px;
+  background-color: var(--bg);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.custom-cursor.hover .cursor-v {
+  height: 48px;
+  top: -12px;
+  background-color: var(--bg);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* ── Text Effects ── */
+.text-stroke {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--fg);
+}
+
+.text-stroke-accent {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent);
+}
+
+/* ── HUD Elements ── */
+/* Note: HUD blend-mode is applied via Tailwind sharedClasses on the container.
+   The .hud-element class has been removed — it was orphaned and conflicted with GSAP. */
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* ── Animations ── */
+.blink {
+  animation: blinker 1.5s linear infinite;
+}
+
+@keyframes blinker {
+  50% { opacity: 0; }
+}
+
+/* ── Project Rows ── */
+.project-row {
+  position: relative;
+  border-bottom: 1px solid var(--grid-color);
+  transition: padding 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-row:first-child {
+  border-top: 1px solid var(--grid-color);
+}
+
+.project-row:hover {
+  padding-top: 2vw;
+  padding-bottom: 2vw;
+}
+
+.project-image {
+  position: absolute;
+  top: 50%;
+  left: 60%;
+  transform: translate(-50%, -50%) scale(0.8) rotate(-5deg);
+  width: 35vw;
+  height: 25vw;
+  object-fit: cover;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+  filter: grayscale(100%);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-row:hover .project-image {
+  opacity: 0.8;
+  visibility: visible;
+  transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  filter: grayscale(0%);
+  z-index: -1;
+}
+
+.project-title {
+  transition: color 0.3s ease, -webkit-text-stroke 0.3s ease;
+}
+
+.project-row:hover .project-title {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--fg);
+}
+
+/* ── Marquee ── */
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.marquee-content {
+  display: inline-block;
+  animation: marquee 20s linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ── Word Reveal ── */
+.word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  margin-right: 0.25em;
+}
+
+.word-inner {
+  display: inline-block;
+  transform: translateY(110%);
+}
+
+/* ── Pulse Blob ── */
+.pulse-blob {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* ── Capability Rows ── */
+.capability-row {
+  transition: background-color 0.3s ease;
+}
+
+.capability-row:hover {
+  background-color: var(--grid-color);
+}
+
+/* ── Footer ── */
+.footer-underscore {
+  display: inline-block;
+  font-weight: bold;
+}
+
+.footer-link span:last-child {
+  transition: transform 0.3s ease;
+}
+
+.footer-link:hover span:last-child {
+  transform: translateX(8px);
+}
+
+/* ── Hire Button ── */
+.hire-btn {
+  transform: scale(0.7);
+  transition: all 0.3s ease;
+}
+
+.hire-btn:hover {
+  filter: invert(1);
+}
