@@ -245,6 +245,13 @@ body {
 }
 
 /* ── Footer ── */
+/* Asymmetric left offset — desktop only (mobile/tablet use !px-12/!px-32 utilities) */
+@media (min-width: 1200px) {
+  .footer-content-pad {
+    padding-left: max(1.25rem, calc(50vw - 600px + 2vw));
+  }
+}
+
 .footer-underscore {
   display: inline-block;
   font-weight: bold;
