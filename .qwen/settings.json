@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell *)",
+      "Bash(npm run *)",
+      "Bash(/gsd-complete-phase *)"
+    ]
+  },
+  "$version": 3
+}

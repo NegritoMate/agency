@@ -21,31 +21,93 @@ export default function FooterSection() {
   useEffect(() => {
     const ctx = gsap.context(() => {
 
-      // REVELADO VINCULADO AL SCROLL (SCRUB)
-      gsap.from('.footer-title-line', {
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 95%',
-          end: 'top 15%',
-          scrub: 1,
-        },
-        y: "100%",
-        rotate: 2,
-        opacity: 0,
-        stagger: 0.1,
-        ease: 'none',
+      // REVELADO VINCULADO AL SCROLL - Media-queried for mobile performance
+      let mm = gsap.matchMedia();
+
+      mm.add({
+        isDesktop: "(min-width: 1200px)",
+        isMobile: "(max-width: 1199px)",
+      }, (context) => {
+        let { isDesktop } = context.conditions;
+
+        if (isDesktop) {
+          // Desktop: full y + rotate + opacity scrub (compositor handles it)
+          gsap.set('.footer-title-line', { willChange: 'transform, opacity' });
+          gsap.from('.footer-title-line', {
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 95%',
+              end: 'top 15%',
+              scrub: 1,
+              // D-02: onLeave/onLeaveBack reemplazan onComplete — los tweens con scrub
+              // no disparan onComplete (se congelan). Estos callbacks liberan la capa
+              // del compositor al salir del viewport en cualquier dirección.
+              onLeave: () => {
+                // Scroll pasó el end — título revelado, liberar capas del compositor
+                document.querySelectorAll('.footer-title-line').forEach(el => {
+                  el.style.willChange = 'auto';
+                });
+              },
+              onLeaveBack: () => {
+                // Scroll regresó por encima del start — tween revertido, liberar capas
+                document.querySelectorAll('.footer-title-line').forEach(el => {
+                  el.style.willChange = 'auto';
+                });
+              },
+            },
+            y: "100%",
+            rotate: 2,
+            opacity: 0,
+            stagger: 0.1,
+            ease: 'none',
+          });
+        } else {
+          // Mobile: opacity-only scrub — no y/rotate to avoid layout recalc on scroll
+          gsap.set('.footer-title-line', { opacity: 0, willChange: 'opacity' });
+          gsap.to('.footer-title-line', {
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 90%',
+              end: 'top 30%',
+              scrub: 0.4,
+              // D-02: misma estrategia que desktop — onLeave/onLeaveBack para limpieza confiable
+              onLeave: () => {
+                // Scroll pasó el end — título visible, liberar capa del compositor
+                document.querySelectorAll('.footer-title-line').forEach(el => {
+                  el.style.willChange = 'auto';
+                });
+              },
+              onLeaveBack: () => {
+                // Scroll regresó por encima del start — liberar capa
+                document.querySelectorAll('.footer-title-line').forEach(el => {
+                  el.style.willChange = 'auto';
+                });
+              },
+            },
+            opacity: 1,
+            stagger: 0.08,
+            ease: 'none',
+          });
+        }
       });
 
-      // Lógica de Ticker
+      // D-03: Ticker vinculado a la visibilidad del footer para no gastar recursos
+      // en compositing cuando el footer está fuera del viewport (ej. usuario en el top).
+      // toggleActions: 'play pause resume pause' → on [enter, leave, enterBack, leaveBack]
       gsap.to('.ticker-inner', {
         xPercent: -50,
         repeat: -1,
         duration: 20,
         ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',   // footer entra por la parte inferior del viewport
+          end: 'bottom top',     // footer sale por la parte superior del viewport
+          toggleActions: 'play pause resume pause',
+        },
       });
 
       // Magnetic Links exclusively on Desktop
-      let mm = gsap.matchMedia();
       mm.add("(min-width: 1200px)", () => {
         const magneticLinks = document.querySelectorAll('.magnetic-link');
         const cleanups = [];
@@ -62,24 +124,16 @@ export default function FooterSection() {
           };
           link.addEventListener('mousemove', moveLink);
           link.addEventListener('mouseleave', resetLink);
-          
+
           cleanups.push(() => {
             link.removeEventListener('mousemove', moveLink);
             link.removeEventListener('mouseleave', resetLink);
           });
         });
-        
+
         return () => {
             cleanups.forEach(fn => fn());
         };
-      });
-
-      // Ocultar HUD al entrar
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top 90%",
-        onEnter: () => gsap.to('.hud-coords-trigger', { opacity: 0, y: 20, duration: 0.5 }),
-        onLeaveBack: () => gsap.to('.hud-coords-trigger', { opacity: 1, y: 0, duration: 0.5 }),
       });
 
     }, sectionRef);
@@ -94,7 +148,7 @@ export default function FooterSection() {
       className="min-h-[100dvh] w-full bg-[#0E0E0D] text-white flex flex-col justify-center overflow-hidden"
     >
       {/* MAIN CONTENT - Alineación asimétrica libre de centros forzados (Math replicado del Hero) */}
-      <div 
+      <div
         className="footer-content-pad flex-1 flex flex-col items-start justify-center w-full pr-6 max-[1199px]:!px-32 max-[809px]:!px-12 max-[1199px]:items-center"
       >
         <div className="w-full max-w-none max-[1199px]:flex max-[1199px]:flex-col max-[1199px]:items-center">
@@ -123,25 +177,6 @@ export default function FooterSection() {
 
       {/* FOOTER BOTTOM BAR */}
       <div className="w-full flex max-[1199px]:flex-col flex-row justify-between items-center max-[1199px]:gap-6 mt-16 lg:mt-32 px-6 lg:px-12 pb-6 max-[1199px]:px-32 max-[809px]:px-12 overflow-hidden">
-        
-        {/* LINKS */}
-        <div className="flex gap-8 text-xs lg:text-sm font-mono tracking-wider max-[1199px]:flex-col max-[1199px]:gap-4 max-[1199px]:text-center">
-            <div className="magnetic-link cursor-pointer">
-                <span className="block">INSTAGRAM</span>
-            </div>
-            <div className="magnetic-link cursor-pointer">
-                <span className="block">X (TWITTER)</span>
-            </div>
-            <div className="magnetic-link cursor-pointer">
-                <span className="block">LINKEDIN</span>
-            </div>
-        </div>
-
-        {/* UTC TIME */}
-        <div className="font-mono text-xs lg:text-sm tracking-widest opacity-60 max-[1199px]:text-center max-[1199px]:mt-4">
-            CURRENT LOCAL TIME [UTC]: {utcTime}
-        </div>
-        
       </div>
     </section>
   );

@@ -150,7 +150,7 @@ export default function ManifestoSection() {
       ref={sectionRef}
       className="min-h-screen w-full flex flex-col items-center px-6 max-[1199px]:px-32 max-[809px]:px-12 lg:px-[12vw] pb-[15dvh] lg:pb-[50vh] relative border-t border-black/5 bg-transparent"
     >
-      
+
       <div className="w-full max-w-[1200px] flex-1 flex relative items-center justify-end max-[1199px]:justify-center">
         <h2
           ref={textRef}

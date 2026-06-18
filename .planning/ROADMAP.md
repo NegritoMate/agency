@@ -11,7 +11,7 @@
 |-------|------|--------|--------------|
 | 1 | HUD System Hardening | ⬜ Pending | REQ-02, REQ-03, REQ-05 |
 | 2 | Responsive Layout Unification | ⬜ Pending | REQ-01, REQ-06 |
-| 3 | GSAP Performance Pass | ⬜ Pending | REQ-04 |
+| 3 | GSAP Performance Pass | ✅ Complete | REQ-04 |
 | 4 | Mobile Interaction Polish | ⬜ Pending | REQ-07 |
 | 5 | QA & Cross-Section Audit | ⬜ Pending | All REQs |
 
